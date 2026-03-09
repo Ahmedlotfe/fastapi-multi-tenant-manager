@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: adminpassword
+      POSTGRES_DB: org_manager_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://admin:adminpassword@db:5432/org_manager_db
+      - TESTCONTAINERS_RYUK_DISABLED=true
+    depends_on:
+      - db
+    volumes:
+      - .:/code
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  postgres_data:
